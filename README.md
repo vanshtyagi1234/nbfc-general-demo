@@ -169,21 +169,24 @@ version of `notice-001` for this demo: both change what the deployed demos show.
 change the combined screen, edit `loan-application-consent` in that environment's admin
 console (Consent Profiles).
 
-### Every consent goes through Pending, then Linked
+### Pending, then Linked, or signed in
 
-The demo never hands its signed-in token to the consent pop-up. Every consent screen,
-before or after sign-up, records an anonymous pending consent, and the demo links it to
-the person straight away (`/consent/pending/link`): in the admin console it shows under
-Consent → Pending Consent, moving from Pending to Linked. The after-sign-up screens
-therefore say "You are not signed in" and ask for the 18+ tick, like the notice.
+**`index.html` and `web.html`:** consent screen 1 (before sign-in) records an anonymous
+pending consent, which the demo links to the person after the OTP
+(`/consent/pending/link`; admin console: Consent → Pending Consent, Pending to Linked).
+Consent screen 2 is opened with the signed-in token, so it is recorded directly for the
+person (`/consent/grant`) and does not show "You are not signed in" or the 18+ tick.
 
-Why: the consent UI stores any token it is given in its own browser storage for up to
-24 hours and restores it on every later open. After one signed-in step, the next run's
-privacy notice was recorded directly for the previous person (`/consent/grant`) and never
-appeared under Pending or Linked. A browser that ran an older version of this demo may
-still hold such a session: clear site data for the consent UI's site
-(consent.staging.datarakshaq.com or consent.e-sahamati.com), or use a private window,
-once.
+**`classic.html` and `dpo.html`:** never hand the token to the pop-up. Every consent
+screen records a pending consent and is linked straight away, so the after-sign-up
+screens say "You are not signed in" and ask for the 18+ tick.
+
+The catch with handing over the token: the consent UI stores it in its own browser
+storage for up to 24 hours and restores it on every later open, and signing out does not
+clear it. So after Restart Demo, the next run's consent screen 1 can be recorded directly
+for the previous person (`/consent/grant`) and never appear under Pending or Linked. Run
+each demo in a fresh private window, or clear site data for the consent UI's site
+(consent.staging.datarakshaq.com or consent.e-sahamati.com) between runs.
 
 ## Configuration
 

@@ -1753,19 +1753,23 @@
       modal.setAttribute("consent-ui-base", CONSENT_UI);
       modal.setAttribute("profile-code", code);
 
-      // WHY: consent-ui stores a token it is handed in its own browser storage
-      // and restores it on every later open (up to the token's 24h life). After
-      // one signed-in step, the NEXT run's first consent would record straight
-      // against the previous person via /consent/grant, never as a pending
-      // consent, and revoking the token does not stop it.
-      // DECISION: never hand the pop-up the principal token. Every consent records
-      // through the anonymous rail (/consent/pending/grant) and the granted /
-      // rejected handlers bind it to the signed-in principal with
-      // /consent/pending/link, so it shows under Pending, then Linked.
-      // TRADEOFF: the after-sign-in consent screen shows "not signed in" and the
-      // 18+ self-declaration, like the first one.
-      modal.removeAttribute("auth-token");
-      modal.removeAttribute("principal-id");
+      // Signed in (consent screen 2): hand the pop-up the principal token so it
+      // records against the person directly (/consent/grant) and skips the
+      // "not signed in" notice and the 18+ self-declaration.
+      // Before sign-in (consent screen 1) there is no token: it records through
+      // the anonymous rail (/consent/pending/grant) and verifyOTP links it.
+      // TRADEOFF: consent-ui keeps a token it is handed in its own browser
+      // storage (up to the token's 24h life) and restores it on later opens;
+      // revoking the token does not stop that. So after Restart Demo, the next
+      // run's consent screen 1 can record against the previous person instead
+      // of as a pending consent. Use a private window per run.
+      if (STATE.authToken && STATE.principalId) {
+        modal.setAttribute("auth-token", STATE.authToken);
+        modal.setAttribute("principal-id", STATE.principalId);
+      } else {
+        modal.removeAttribute("auth-token");
+        modal.removeAttribute("principal-id");
+      }
 
       setTimeout(() => {
         modal.open = true;
