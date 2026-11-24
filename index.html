@@ -1620,6 +1620,8 @@
 
     // ====== Restart ======
     function restart() {
+      // Delete the saved cookie choices so the next run starts fresh.
+      if (window.clearSavedCookies) window.clearSavedCookies();
       // Revoke the principal session server-side before dropping the token
       // (migration 411). `keepalive` keeps the request alive while goTo()
       // re-renders, so the reset is a real sign-out.
@@ -1664,10 +1666,35 @@
        <head>. The banner auto-fetches /public/:orgId/cookies/banner.json and
        themes from the org's primaryColor, so no per-page CSS. -->
   <script>
-    (function () {
+    // Restart Demo: forget everything this origin saved for the demo, so the
+    // next run starts as a first-time visitor. Covers the cookie banner's
+    // choices / language / anonymous session id (cmp_cookie_*), the pending
+    // consent bridge id (cmp_pending_session_*) and any cookies set on this
+    // origin. The banner is then re-mounted so it asks again.
+    window.clearSavedCookies = function () {
+      try {
+        for (var i = window.localStorage.length - 1; i >= 0; i--) {
+          var key = window.localStorage.key(i);
+          if (key && key.indexOf("cmp_") === 0) window.localStorage.removeItem(key);
+        }
+      } catch (e) { /* private browsing / blocked storage */ }
+      document.cookie.split(";").forEach(function (c) {
+        var name = c.split("=")[0].trim();
+        if (!name) return;
+        var expired = name + "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
+        document.cookie = expired;
+        document.cookie = expired + "; domain=" + window.location.hostname;
+      });
+      window.__cookieBannerSessionId = undefined;
+      window.mountCookieBanner();
+    };
+
+    window.mountCookieBanner = function () {
       var cfg = window.DEMO_CONFIG || {};
       var orgId = cfg.ORG_ID || "org-quicklend-001";
       var apiBase = cfg.API_BASE || "http://localhost:4000/api/v1";
+      var existing = document.querySelectorAll("es-cookie-banner");
+      for (var j = 0; j < existing.length; j++) existing[j].remove();
       var banner = document.createElement("es-cookie-banner");
       banner.setAttribute("org-id", orgId);
       banner.setAttribute("api-base", apiBase);
@@ -1691,7 +1718,8 @@
         var storedSessionId = window.localStorage.getItem("cmp_cookie_session_" + orgId);
         if (storedSessionId) captureBannerSessionId(storedSessionId);
       } catch (e) { /* private browsing / blocked storage */ }
-    })();
+    };
+    window.mountCookieBanner();
   </script>
 </body>
 </html>
