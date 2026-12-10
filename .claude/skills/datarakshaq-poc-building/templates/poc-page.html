@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<!--
+  DataRakshaq POC page template. Copy to <slug>.html at the repo root, then:
+    1. replace __SLUG__ (two places below) and the copy in each <section data-screen>,
+    2. add, remove or reorder screens to match the client's walkthrough (SCREEN FLOW below),
+    3. restyle the header/hero to match the client's website (brand values come from
+       pocs/<slug>/config.js; layout, nav labels and imagery are yours to match).
+  Every platform call goes through js/poc-runtime.js (window.Poc). Do not call the API
+  from this file directly; add a helper to the runtime if one is missing.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Demo</title>
+  <script src="pocs/__SLUG__/config.js"></script>
+  <script src="js/poc-runtime.js"></script>
+  <style>
+    :root {
+      --brand-primary: #2563EB; --brand-secondary: #1E293B; --brand-accent: #2563EB;
+      --brand-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+      --surface: #FFFFFF; --muted: #F4F6F8; --text: #1F2937; --text-muted: #6B7280; --border: #E5E7EB;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--brand-font); color: var(--text); background: var(--muted); }
+    a { color: var(--brand-primary); }
+    .site-header { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .site-header .inner { max-width: 1120px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; gap: 24px; }
+    .site-header img { height: 44px; width: auto; }
+    .site-header .name { font-weight: 700; font-size: 20px; color: var(--brand-secondary); }
+    .site-header nav { margin-left: auto; display: flex; gap: 20px; font-size: 14px; }
+    .site-header nav a { color: var(--brand-secondary); text-decoration: none; font-weight: 500; }
+    .hero { background: linear-gradient(120deg, var(--brand-secondary), var(--brand-primary)); color: #fff; }
+    .hero .inner { max-width: 1120px; margin: 0 auto; padding: 48px 20px; }
+    .hero h1 { margin: 0 0 8px; font-size: 34px; }
+    .hero p { margin: 0; opacity: .9; font-size: 17px; }
+    main { max-width: 640px; margin: -28px auto 40px; padding: 0 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; box-shadow: 0 8px 24px rgba(15,23,42,.08); }
+    .card h2 { margin: 0 0 6px; color: var(--brand-secondary); font-size: 22px; }
+    .card .sub { margin: 0 0 20px; color: var(--text-muted); font-size: 14px; }
+    .steps { display: flex; gap: 8px; margin-bottom: 18px; }
+    .steps span { flex: 1; height: 4px; border-radius: 2px; background: var(--border); }
+    .steps span.on { background: var(--brand-primary); }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
+    input, select, textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand-accent); outline-offset: 1px; }
+    .btn { display: inline-block; width: 100%; margin-top: 20px; padding: 13px 16px; border: 0; border-radius: 8px; background: var(--brand-primary); color: #fff; font: 600 15px var(--brand-font); cursor: pointer; }
+    .btn:disabled { opacity: .55; cursor: default; }
+    .btn.secondary { background: transparent; color: var(--brand-primary); border: 1px solid var(--brand-primary); }
+    .error { color: #B91C1C; font-size: 13px; min-height: 18px; margin-top: 8px; }
+    .accounts { display: grid; gap: 8px; margin-top: 8px; }
+    .accounts button { text-align: left; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--muted); cursor: pointer; font: inherit; }
+    .list { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+    .list li { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; }
+    .list button { border: 0; background: none; color: var(--brand-primary); cursor: pointer; font: 600 13px var(--brand-font); }
+    .rights { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .rights button { padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer; font: 500 13px var(--brand-font); color: var(--brand-secondary); }
+    [data-screen] { display: none; }
+    [data-screen].active { display: block; }
+    .poc-dialog { position: fixed; inset: 0; z-index: 2147483001; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .poc-dialog-box { background: #fff; color: #111; border-radius: 12px; padding: 24px; max-width: 380px; width: 100%; }
+    .poc-dialog-box button { display: block; width: 100%; text-align: left; margin: 0 0 8px; padding: 12px; border: 1px solid #ccc; border-radius: 8px; background: #fafafa; cursor: pointer; font: inherit; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <img data-brand="logo" alt="">
+      <span class="name" data-brand="name"></span>
+      <nav aria-label="Main">
+        <a href="#">Find a Doctor</a><a href="#">Specialities</a><a href="#">Book Appointment</a><a href="#">Contact</a>
+      </nav>
+    </div>
+  </header>
+  <div class="hero"><div class="inner"><h1>Book an appointment</h1><p data-brand="tagline"></p></div></div>
+
+  <main>
+    <!-- SCREEN FLOW: one <section data-screen> per step of the walkthrough. -->
+
+    <section data-screen="home" class="card">
+      <h2>Book your visit</h2>
+      <p class="sub">Register once and manage your appointments, reports and bills.</p>
+      <button class="btn" data-action="start">Book an appointment</button>
+    </section>
+
+    <section data-screen="mobile" class="card">
+      <div class="steps"><span class="on"></span><span></span><span></span></div>
+      <h2>Your mobile number</h2>
+      <p class="sub">We'll send a one-time code to confirm it's you.</p>
+      <label for="phone">Mobile number</label>
+      <input id="phone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number">
+      <div class="accounts" id="accounts"></div>
+      <div class="error" id="phone-error"></div>
+      <button class="btn" data-action="send-otp">Send code</button>
+    </section>
+
+    <section data-screen="otp" class="card">
+      <div class="steps"><span class="on"></span><span class="on"></span><span></span></div>
+      <h2>Enter the code</h2>
+      <p class="sub" id="otp-sub"></p>
+      <label for="otp">6-digit code</label>
+      <input id="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+      <div class="error" id="otp-error"></div>
+      <button class="btn" data-action="verify-otp">Verify</button>
+    </section>
+
+    <section data-screen="details" class="card">
+      <div class="steps"><span class="on"></span><span class="on"></span><span class="on"></span></div>
+      <h2>Medical history and admission</h2>
+      <p class="sub">Stays on this page: the platform records consent, not your answers.</p>
+      <label for="history">Known conditions or allergies</label>
+      <textarea id="history" rows="3"></textarea>
+      <label for="insurer">Insurance / TPA</label>
+      <input id="insurer" placeholder="Optional">
+      <button class="btn" data-action="details-next">Continue</button>
+    </section>
+
+    <section data-screen="done" class="card">
+      <h2>You're registered</h2>
+      <p class="sub" id="done-sub"></p>
+      <h3>Your consent receipts</h3>
+      <ul class="list" id="receipts"></ul>
+      <h3>Your data rights</h3>
+      <div class="rights">
+        <button data-portal="preferences">Manage consents</button>
+        <button data-portal="data-access">Access my data</button>
+        <button data-portal="correction">Correct my data</button>
+        <button data-portal="grievance">Raise a grievance</button>
+      </div>
+      <button class="btn secondary" data-action="restart">Start again</button>
+    </section>
+  </main>
+
+  <!-- Demo tracking tag. The cookie banner keeps it inert (type="text/plain")
+       until the visitor allows the analytics category, so the presenter can show
+       blocking working in the console. Never swap in a real tracker. -->
+  <script type="text/plain" data-cmp-category="analytics">
+    console.info("[demo] analytics tag ran: the visitor allowed analytics cookies")
+  </script>
+
+  <script>
+    (function () {
+      var cfg = Poc.config;
+      var screens = document.querySelectorAll("[data-screen]");
+      function show(name) {
+        screens.forEach(function (s) { s.classList.toggle("active", s.getAttribute("data-screen") === name); });
+        window.scrollTo(0, 0);
+      }
+      function $(id) { return document.getElementById(id); }
+
+      // Consent touchpoints: the key is a profiles[].key from poc.json.
+      // "blocked" = a required purpose was refused: stay on the step (DPDP S.6).
+      async function consentStep(key, next) {
+        var r = await Poc.consent.open(key);
+        if (r.outcome === "granted" || r.outcome === "rejected") return show(next);
+        if (r.outcome === "blocked") alert("We need your consent for the items marked required to continue.");
+        if (r.outcome === "error") alert(r.message);
+      }
+
+      // Demo patients (they exist as data principals of the org).
+      (cfg.DEMO_ACCOUNTS || []).forEach(function (a) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = a.name + "  " + a.phone.replace("+91", "") + (a.externalId ? "  · " + a.externalId : "");
+        b.addEventListener("click", function () { $("phone").value = a.phone.replace("+91", ""); });
+        $("accounts").appendChild(b);
+      });
+
+      async function renderReceipts() {
+        var list = $("receipts");
+        list.innerHTML = "<li>Loading…</li>";
+        try {
+          var items = await Poc.consents.list();
+          list.innerHTML = items.map(function (c) {
+            return "<li><span>" + Poc.escapeHtml(c.purpose) + "</span><button data-receipt='" + Poc.escapeHtml(c.id) +
+              "' data-label='" + Poc.escapeHtml(c.purpose) + "'>Download</button></li>";
+          }).join("") || "<li>No consents yet.</li>";
+        } catch (e) { list.innerHTML = "<li>" + Poc.escapeHtml(e.message) + "</li>"; }
+      }
+
+      document.addEventListener("click", async function (e) {
+        var t = e.target.closest("[data-action],[data-portal],[data-receipt]");
+        if (!t) return;
+        if (t.hasAttribute("data-portal")) return Poc.links.open(t.getAttribute("data-portal"));
+        if (t.hasAttribute("data-receipt")) {
+          try { await Poc.consents.downloadReceipt(t.getAttribute("data-receipt"), t.getAttribute("data-label")); }
+          catch (err) { alert(err.message); }
+          return;
+        }
+        var action = t.getAttribute("data-action");
+        if (action === "start") return consentStep("registration", "mobile");
+        if (action === "send-otp") {
+          $("phone-error").textContent = "";
+          t.disabled = true;
+          try { await Poc.auth.sendOtp($("phone").value); $("otp-sub").textContent = "Demo code: " + cfg.DEMO_OTP; show("otp"); }
+          catch (err) { $("phone-error").textContent = err.message; }
+          t.disabled = false;
+          return;
+        }
+        if (action === "verify-otp") {
+          $("otp-error").textContent = "";
+          t.disabled = true;
+          try { await Poc.auth.verifyOtp($("otp").value); show("details"); }
+          catch (err) { $("otp-error").textContent = err.message; }
+          t.disabled = false;
+          return;
+        }
+        if (action === "details-next") {
+          await consentStep("medical", "done");
+          if (document.querySelector("[data-screen='done']").classList.contains("active")) {
+            $("done-sub").textContent = "Signed in as " + (Poc.session().name || Poc.session().phone) + ".";
+            renderReceipts();
+          }
+          return;
+        }
+        if (action === "restart") Poc.restart();
+      });
+
+      window.addEventListener("poc:restart", function () {
+        $("phone").value = ""; $("otp").value = ""; show("home");
+      });
+      document.title = (cfg.BRAND.name || "") + " · Book an appointment";
+      show("home");
+    })();
+  </script>
+</body>
+</html>

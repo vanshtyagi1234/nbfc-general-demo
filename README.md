@@ -296,6 +296,33 @@ Apply the logic changes by hand and keep the brand hooks (`NbfcBrand.*`,
 `data-brand-*`, `var(--brand-*)`). If e-sahamati bumps the SDK version, update the
 two file names at the top of `js/sdk-loader.js`.
 
+## Client POCs
+
+Client proofs of concept live alongside the NBFC demo, one page each at
+`<slug>.html` (for example `miraclehealth.html`), each with its own organisation
+on staging. They are built with the Claude Code skill `datarakshaq-poc-building`
+(`.claude/skills/datarakshaq-poc-building/`): give Claude the client's walkthrough
+document and ask for the POC. The skill asks for platform admin credentials on
+every run and never stores them.
+
+| POC | Page | Organisation | Built from | Date |
+|---|---|---|---|---|
+| (none yet) | | | | |
+
+By hand:
+
+```bash
+npm run poc:brand -- https://client-site.example          # logo, colours, font
+npm run poc:provision -- --spec pocs/<slug>/poc.json --dry-run
+POC_PLATFORM_EMAIL=... POC_PLATFORM_PASSWORD=... npm run poc:provision -- --spec pocs/<slug>/poc.json
+npm run poc:verify -- --spec pocs/<slug>/poc.json
+```
+
+Each POC's files: `<slug>.html`, `pocs/<slug>/` (spec, provisioned ids, generated
+`config.js`), `assets/<slug>/` (logo, favicon) and the shared `js/poc-runtime.js`.
+The generated owner password goes to `.poc-secrets/` (git-ignored). POCs do not
+touch the NBFC pages or `config/*.js`.
+
 ## Not configurable here
 
 - The journey's steps and wording, apart from the fields above.

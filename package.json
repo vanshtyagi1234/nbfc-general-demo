@@ -8,6 +8,9 @@
     "start:dpo": "npx http-server . -p 8000 -c-1 -o /dpo.html",
     "start:classic": "npx http-server . -p 8000 -c-1 -o /classic.html",
     "start:web": "npx http-server . -p 8000 -c-1 -o /web.html",
-    "serve": "npx http-server . -p 8000 -c-1"
+    "serve": "npx http-server . -p 8000 -c-1",
+    "poc:provision": "node .claude/skills/datarakshaq-poc-building/scripts/poc-provision.mjs",
+    "poc:verify": "node .claude/skills/datarakshaq-poc-building/scripts/poc-verify.mjs",
+    "poc:brand": "node .claude/skills/datarakshaq-poc-building/scripts/extract-brand.mjs"
   }
 }

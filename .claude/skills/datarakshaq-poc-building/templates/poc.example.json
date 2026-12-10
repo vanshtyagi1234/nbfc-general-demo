@@ -1,0 +1,122 @@
+{
+  "$comment": "Worked example: the Miracle Healthcare walkthrough (registration + medical-history consent, patient portal, QR consent at the counter) as a POC spec. Copy to pocs/<slug>/poc.json and replace every value. Profile codes are built by the platform from profiles[].name: 'Miracle Health Registration' -> 'miracle-health-registration'.",
+  "slug": "miraclehealth",
+  "title": "Miracle Healthcare",
+  "environment": "staging",
+  "publicBaseUrl": "https://staging.datarakshaq.com",
+  "client": {
+    "website": "https://www.example-hospital.in",
+    "sector": "healthcare",
+    "sourceDocument": "Miracle_Healthcare_DataRakshaq_POC_Walkthrough.pdf"
+  },
+  "org": {
+    "orgName": "Miracle Healthcare",
+    "registeredName": "Miracle Healthcare (DataRakshaq POC)",
+    "registeredAddress": "Sector 56, Gurugram, Haryana 122011, India",
+    "industry": "healthcare",
+    "subscriptionTier": "enterprise",
+    "grievanceOfficer": { "name": "Grievance Officer", "email": "grievance.miraclehealth@example.com", "phone": "+911140000000" },
+    "dpo": { "name": "Data Protection Officer", "email": "dpo.miraclehealth@example.com" },
+    "owner": { "name": "Miracle Healthcare POC Admin", "email": "poc.miraclehealth@example.com" }
+  },
+  "brand": {
+    "primaryColor": "#0B6E4F",
+    "secondaryColor": "#08415C",
+    "accentColor": "#1FA67A",
+    "fontFamily": "Poppins, system-ui, sans-serif",
+    "fontCssUrl": "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap",
+    "logoPath": "assets/miraclehealth/logo.png",
+    "faviconPath": "assets/miraclehealth/favicon.png",
+    "tagline": "Care that knows you"
+  },
+  "dataFields": [
+    { "code": "mobile_number", "name": "Mobile Number", "dataCategory": "contact", "sensitivityLevel": "medium", "piiType": "direct" },
+    { "code": "patient_name", "name": "Patient Name", "dataCategory": "identity", "sensitivityLevel": "medium", "piiType": "direct" },
+    { "code": "date_of_birth", "name": "Date of Birth", "dataCategory": "identity", "sensitivityLevel": "medium", "piiType": "quasi" },
+    { "code": "uhid", "name": "UHID / Registration Number", "dataCategory": "identity", "sensitivityLevel": "medium", "piiType": "direct" },
+    { "code": "email_address", "name": "Email Address", "dataCategory": "contact", "sensitivityLevel": "medium", "piiType": "direct" },
+    { "code": "medical_history", "name": "Medical History", "dataCategory": "health", "sensitivityLevel": "critical", "piiType": "sensitive" },
+    { "code": "diagnosis_treatment", "name": "Diagnosis and Treatment Records", "dataCategory": "health", "sensitivityLevel": "critical", "piiType": "sensitive" },
+    { "code": "insurance_details", "name": "Insurance / Payor Details", "dataCategory": "financial", "sensitivityLevel": "high", "piiType": "direct" }
+  ],
+  "thirdParties": [
+    { "tpCode": "sms_gateway", "legalName": "SMS Gateway Provider", "displayName": "SMS gateway (OTP and reminders)", "tpCategory": "communication", "countryCode": "IN" },
+    { "tpCode": "tpa_insurer", "legalName": "Third Party Administrator / Insurer", "displayName": "Your TPA or insurer", "tpCategory": "insurance", "countryCode": "IN" }
+  ],
+  "purposes": [
+    {
+      "code": "mh_mobile_verification",
+      "name": "Appointment Confirmation and OTP",
+      "description": "We use your mobile number to verify it is you with a one-time code and to confirm your appointment.",
+      "legalBasis": "consent", "isMandatory": true,
+      "retentionPeriod": "Until your appointment is completed or cancelled, then 90 days",
+      "dataFields": ["mobile_number"], "thirdParties": ["sms_gateway"]
+    },
+    {
+      "code": "mh_patient_registration",
+      "name": "Patient Registration",
+      "description": "We record who you are so your hospital record, UHID and appointments belong to you and nobody else.",
+      "legalBasis": "consent", "isMandatory": true,
+      "retentionPeriod": "As long as you are our patient, then as medical-record rules require",
+      "dataFields": ["patient_name", "date_of_birth", "uhid"]
+    },
+    {
+      "code": "mh_treatment",
+      "name": "Diagnosis and Treatment",
+      "description": "Our doctors use your medical history, diagnosis and treatment records to treat you safely and keep your clinical record.",
+      "legalBasis": "consent", "isMandatory": true,
+      "retentionPeriod": "As medical-record rules require (at least 3 years after your last visit)",
+      "dataFields": ["medical_history", "diagnosis_treatment"]
+    },
+    {
+      "code": "mh_billing_insurance",
+      "name": "Billing and Insurance Claims",
+      "description": "We share your insurance and treatment details with your insurer or TPA to settle your bill and cashless claims.",
+      "legalBasis": "consent", "isMandatory": true,
+      "retentionPeriod": "8 years after the bill is settled (tax records)",
+      "dataFields": ["insurance_details", "diagnosis_treatment"], "thirdParties": ["tpa_insurer"]
+    },
+    {
+      "code": "mh_reminders",
+      "name": "Reminders, Reports and Bills by SMS and Email",
+      "description": "We send appointment reminders, lab reports and bills to your mobile and email. You can turn this off at any time.",
+      "legalBasis": "consent", "isMandatory": false,
+      "retentionPeriod": "Until you withdraw consent",
+      "dataFields": ["mobile_number", "email_address"], "thirdParties": ["sms_gateway"]
+    }
+  ],
+  "notice": {
+    "label": "Patient Privacy Notice",
+    "version": "1.0",
+    "content": "Miracle Healthcare collects the personal data described below to register you, treat you, bill you and keep you informed. For each purpose we tell you what we collect, why, who we share it with and how long we keep it. Health data is handled with extra care and only by staff who need it to treat you. You can see the consents you have given, withdraw an optional consent, and ask to access, correct or erase your data from the patient privacy portal; some medical records must be kept for the period the law sets even if you ask us to erase them. For any concern, contact our Grievance Officer; if you are not satisfied you may approach the Data Protection Board of India."
+  },
+  "profiles": [
+    {
+      "key": "registration",
+      "name": "Miracle Health Registration",
+      "description": "Before the mobile number: shown on the appointment booking page, recorded anonymously and linked after OTP.",
+      "purposes": ["mh_mobile_verification"],
+      "allowAnonymous": true
+    },
+    {
+      "key": "medical",
+      "name": "Miracle Health Medical Records",
+      "description": "After sign-in: identity, medical history, treatment, insurance and communication preferences. Also used at the counter (QR).",
+      "purposes": ["mh_patient_registration", "mh_treatment", "mh_billing_insurance", "mh_reminders"],
+      "assistedModes": ["pos_counter"]
+    }
+  ],
+  "principals": [
+    { "name": "Aarav Malhotra", "phone": "+919000011111", "dateOfBirth": "1988-04-12", "externalId": "MH-UHID-100231" },
+    { "name": "Sneha Kapoor", "phone": "+919000022222", "dateOfBirth": "1993-09-03", "externalId": "MH-UHID-100232" }
+  ],
+  "operators": [
+    { "name": "Reception Desk 1", "phone": "+919899612505", "locationCode": "OPD-RECEPTION" }
+  ],
+  "cookieBanner": { "position": "bottom", "style": "bar", "languages": ["en"] },
+  "journeys": [
+    { "id": "A", "title": "Patient registration", "screens": ["home", "consent:registration", "mobile", "otp", "details", "consent:medical", "done"] },
+    { "id": "B", "title": "Patient consent and DSAR portal", "link": "consent-ui:login" },
+    { "id": "C", "title": "QR consent at the counter", "link": "admin:/assist/login" }
+  ]
+}
