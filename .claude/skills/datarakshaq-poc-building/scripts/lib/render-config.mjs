@@ -6,7 +6,11 @@
 import { ENVIRONMENTS, profileCodeFromName } from "./api.mjs"
 
 // Hostnames the POC pages are served from, and the environment each one uses.
+// POCs are provisioned on staging only, so every published host maps there
+// (quicklend.piivacy.in serves the same files but is not a POC host).
 const HOST_ENVIRONMENTS = {
+  "quicklend.staging.datarakshaq.com": "staging",
+  "nbfc-demo-8ada4c.gitlab.io": "staging",
   "staging.datarakshaq.com": "staging",
   "vanshtyagi1234.github.io": "staging",
 }

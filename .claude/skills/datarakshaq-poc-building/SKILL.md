@@ -1,6 +1,6 @@
 ---
 name: datarakshaq-poc-building
-description: Use when a client POC walkthrough document arrives (a PDF/DOCX describing consent journeys, a DSAR portal, assisted/QR consent, for a hospital, bank, NBFC, insurer, retailer...) and a working DataRakshaq proof of concept has to be built from it - the client-branded demo page, the organisation on the staging platform, its purposes, notice, consent profiles, demo patients/customers and operators, wired together, committed and published to GitHub Pages as <name>.html. Also use to re-provision, fix or extend an existing POC under pocs/.
+description: Use when a client POC walkthrough document arrives (a PDF/DOCX describing consent journeys, a DSAR portal, assisted/QR consent, for a hospital, bank, NBFC, insurer, retailer...) and a working DataRakshaq proof of concept has to be built from it - the client-branded demo page, the organisation on the staging platform, its purposes, notice, consent profiles, demo patients/customers and operators, wired together, committed and published to GitLab Pages as <name>.html. Also use to re-provision, fix or extend an existing POC under pocs/.
 ---
 
 # DataRakshaq POC building
@@ -9,7 +9,7 @@ Turns a client's walkthrough document into a live proof of concept on the **stag
 
 | Surface | URL |
 |---|---|
-| POC page (this repo, GitHub Pages) | `https://staging.datarakshaq.com/<slug>.html` once the custom domain is live; until then `https://vanshtyagi1234.github.io/nbfc-general-demo/<slug>.html` |
+| POC page (this repo, GitLab Pages from `main` of `e-sahamati/nbfc-demo`) | `https://quicklend.staging.datarakshaq.com/<slug>.html` (also `https://nbfc-demo-8ada4c.gitlab.io/<slug>.html`); `https://staging.datarakshaq.com/<slug>.html` once that domain points at Pages. GitHub Pages (`vanshtyagi1234.github.io/nbfc-general-demo/`) is a mirror |
 | Platform admin (org is created here) | https://platform.staging.datarakshaq.com |
 | Admin console (the client's org) | https://admin.staging.datarakshaq.com |
 | Patient / customer consent and DSAR portal | `https://consent.staging.datarakshaq.com/<orgId>/login` |
@@ -58,7 +58,7 @@ Follow `references/brand-capture.md`:
 1. `node $S/extract-brand.mjs <website>` lists logo candidates, colours by use, CSS brand variables, fonts.
 2. Choose primary / secondary / accent and the font with judgement (framework defaults like Bootstrap `#007bff` are not the brand). Look at the logo candidate before choosing it.
 3. `node $S/extract-brand.mjs <website> --slug <slug> --logo <url> [--favicon <url>]` saves them under `assets/<slug>/`.
-4. Put the values in `poc.json` `brand`, and `publicBaseUrl` to the Pages base the page will be served from (see the table above; check `gh api repos/vanshtyagi1234/nbfc-general-demo/pages --jq .cname`): the org's logo URL is built from it, so the consent pop-up, receipts and portal show the client's logo too.
+4. Put the values in `poc.json` `brand`, and `publicBaseUrl` to the Pages base the page will be served from (see the table above; `https://quicklend.staging.datarakshaq.com` today, check it answers): the org's logo URL is built from it, so the consent pop-up, receipts and portal show the client's logo too.
 
 ### Phase 2 - Page (gate: the flow matches the document)
 
@@ -82,14 +82,14 @@ Follow `references/brand-capture.md`:
 1. `node $S/poc-verify.mjs --spec pocs/<slug>/poc.json --origin <Pages origin>` checks: CORS for sign-in from the page's origin, every profile opens by code with all its purposes, cookie banner published, every demo person signs in with OTP `123456`, every operator signs in. Run it with `--write-checks` once too (it records one anonymous consent and links it to the first demo person, the Pending → Linked journey); tell the user it leaves that consent in the org.
 2. Two failures need the platform owner, not you. Hand the user the exact line:
    - `otp` / `operator` FAIL: the staging API must accept the demo code for this org: add `<orgId>` to `DEMO_OTP_ORG_ALLOWLIST` in its environment and restart it.
-   - `cors` FAIL: add the page origin (`https://staging.datarakshaq.com` or `https://vanshtyagi1234.github.io`) to the API's `ALLOWED_ORIGINS`.
+   - `cors` FAIL: add the page origin (e.g. `https://quicklend.staging.datarakshaq.com`) to the API's `ALLOWED_ORIGINS`.
 3. Walk the page in a browser on `http://localhost:8000/<slug>.html` (`npm run serve`), every journey in the document, in a fresh private window. Check the admin console screens the document names (Pending Consent, Principals, Records) show what it promises. Report each walkthrough step as passed, failed, or not run.
 
 ### Phase 5 - Commit and publish
 
 1. `git status`, then stage only: `<slug>.html`, `pocs/<slug>/poc.json`, `pocs/<slug>/state.json`, `pocs/<slug>/config.js`, `assets/<slug>/*`, plus `js/poc-runtime.js` / the README if you changed them.
 2. Commit: `feat(poc): <Client> POC - <journeys in a few words>`.
-3. Push to `main` on GitHub (`git push github HEAD:main`): GitHub Pages builds from `main` and publishes in 1-2 minutes. Also push `origin` (GitLab mirror) if it is reachable; say so if it is not.
+3. Publish through GitLab (`e-sahamati/nbfc-demo`): its Pages job publishes the repo root from `main`. Push to `main` when the user allows it; if `main` refuses the push, push a branch (`feat/poc-<slug>`) and tell the user it needs merging. If git cannot reach GitLab, use the GitLab connector (commit to a branch), then compare every file's blob id with the local commit (`git rev-parse HEAD:<path>`). Push the same commit to GitHub (`github`, a mirror) too.
 4. `node $S/poc-verify.mjs --spec pocs/<slug>/poc.json --page-url <public URL of <slug>.html>` until `page` passes.
 
 ### Phase 6 - Handover

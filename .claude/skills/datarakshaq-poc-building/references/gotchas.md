@@ -92,11 +92,17 @@ Each one was hit while building and testing this skill.
 
 ## Publishing the page
 
-- **GitHub Pages takes one to a few minutes** after the push. If
-  `poc-verify.mjs --page-url` fails with 404 straight after a push, wait two
-  minutes and run it again; do not re-push.
-- **`staging.datarakshaq.com` needs the Pages custom domain and DNS** set up once
-  by the repo owner. Until then the page is at the `github.io` URL, which is also
-  in `pageOrigins`.
-- **Dot-folders are not published** (`.claude/`, `.poc-secrets/`). Keep everything
-  the page loads under `pocs/`, `assets/` or `js/`.
+- **The live site is GitLab Pages** (`e-sahamati/nbfc-demo`, published from
+  `main` only, at `quicklend.staging.datarakshaq.com` and
+  `nbfc-demo-8ada4c.gitlab.io`). A commit on a branch is not live until it is
+  merged. GitHub Pages is a mirror.
+- **Pages takes one to a few minutes** after the merge. If
+  `poc-verify.mjs --page-url` fails with 404 straight after, wait two minutes and
+  run it again; do not re-push.
+- **`staging.datarakshaq.com` does not point at Pages yet.** Until DNS and the
+  Pages custom domain are set up, give out the `quicklend.staging` URL.
+- **GitLab Pages publishes the whole repo root, dot-folders included**
+  (`publish: .`), so the skill under `.claude/` is publicly readable there. Never
+  put a secret in the skill or in `pocs/`; `.poc-secrets/` is git-ignored and
+  never committed. GitHub Pages skips dot-folders: keep everything the page loads
+  under `pocs/`, `assets/` or `js/`.

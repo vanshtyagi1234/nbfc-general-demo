@@ -156,7 +156,7 @@ async function checkPage() {
     const html = await res.text()
     if (res.ok && html.includes(`pocs/${spec.slug}/config.js`)) pass("page", `${args["page-url"]} is live`)
     else fail("page", `HTTP ${res.status}${res.ok ? ", but it does not load pocs/" + spec.slug + "/config.js" : ""}`,
-      "GitHub Pages can take 1-2 minutes after a push; re-check, then look at the repo's Pages build")
+      "Pages publishes from main only and takes 1-2 minutes after the merge; re-check, then look at the GitLab pages job")
   } catch (err) {
     fail("page", err.message, "the host does not resolve or answer; check DNS / the Pages custom domain")
   }

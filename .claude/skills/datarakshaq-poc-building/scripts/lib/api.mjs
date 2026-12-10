@@ -17,7 +17,12 @@ export const ENVIRONMENTS = {
     consentUi: "https://consent.staging.datarakshaq.com",
     admin: "https://admin.staging.datarakshaq.com",
     platform: "https://platform.staging.datarakshaq.com",
+    // GitLab Pages (e-sahamati/nbfc-demo) is the live deployment:
+    // quicklend.staging.datarakshaq.com is its custom domain, the gitlab.io host
+    // its default one. GitHub Pages (vanshtyagi1234.github.io) is a mirror.
     pageOrigins: [
+      "https://quicklend.staging.datarakshaq.com",
+      "https://nbfc-demo-8ada4c.gitlab.io",
       "https://staging.datarakshaq.com",
       "https://vanshtyagi1234.github.io",
       "http://localhost:8000",

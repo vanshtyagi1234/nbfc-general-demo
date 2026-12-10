@@ -3,7 +3,7 @@
   "slug": "miraclehealth",
   "title": "Miracle Healthcare",
   "environment": "staging",
-  "publicBaseUrl": "https://staging.datarakshaq.com",
+  "publicBaseUrl": "https://quicklend.staging.datarakshaq.com",
   "client": {
     "website": "https://www.example-hospital.in",
     "sector": "healthcare",
