@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<!--
+  Miracle Healthcare - DataRakshaq POC (consent & DSAR management).
+  Built from Miracle_Healthcare_DataRakshaq_POC_Walkthrough.pdf with the
+  datarakshaq-poc-building skill. Spec: pocs/miraclehealth/poc.json.
+
+  Journey A (this page): appointment booking -> cookie banner -> notice 1 (mobile,
+  anonymous) -> mobile + UHID -> OTP -> pending consent linked to the patient ->
+  notice 2 (identity, medical history & admission, treatment, billing, insurance,
+  communication) -> medical history & admission form -> done (receipts, rights).
+  Journey B: patient consent & DSAR portal (links). Journey C: QR consent at the
+  reception / nursing counter (operator portal link).
+
+  Every platform call goes through js/poc-runtime.js (window.Poc). Form answers stay
+  in this page; only consent and OTP calls reach the platform.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Miracle Healthcare · Book an Appointment Online</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
+  <script src="pocs/miraclehealth/config.js"></script>
+  <script src="js/poc-runtime.js"></script>
+  <style>
+    :root {
+      --brand-primary: #8D2954; --brand-secondary: #5A1A36; --brand-accent: #E54E23;
+      --brand-font: Lato, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --surface: #FFFFFF; --muted: #F7F3F5; --text: #222222; --text-muted: #6B6B6B; --border: #E7DDE2;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--brand-font); color: var(--text); background: var(--muted); }
+    a { color: var(--brand-primary); }
+
+    /* Top strip + header, laid out like the client's site: logo left, nav, pill CTA. */
+    .topbar { background: var(--brand-secondary); color: #fff; font-size: 13px; }
+    .topbar .inner { max-width: 1180px; margin: 0 auto; padding: 7px 20px; display: flex; gap: 22px; justify-content: flex-end; flex-wrap: wrap; }
+    .topbar span b { color: #FFD3C4; font-weight: 700; }
+    .site-header { background: var(--surface); box-shadow: 0 2px 10px rgba(90,26,54,.08); position: relative; z-index: 2; }
+    .site-header .inner { max-width: 1180px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 26px; }
+    .site-header img { height: 52px; width: auto; display: block; }
+    .site-header nav { margin-left: auto; display: flex; gap: 22px; font-size: 15px; align-items: center; flex-wrap: wrap; }
+    .site-header nav a { color: var(--brand-secondary); text-decoration: none; font-weight: 700; }
+    .site-header nav a:hover { color: var(--brand-accent); }
+    .pill { display: inline-block; padding: 10px 20px; border-radius: 999px; background: var(--brand-accent); color: #fff !important; font-weight: 700; text-decoration: none; border: 0; cursor: pointer; font-family: var(--brand-font); }
+    .pill:hover { filter: brightness(.95); }
+
+    .hero { position: relative; overflow: hidden; color: #fff;
+      background: radial-gradient(circle at 85% 20%, rgba(229,78,35,.35), transparent 45%),
+                  linear-gradient(115deg, var(--brand-secondary) 0%, var(--brand-primary) 70%); }
+    .hero::after { content: ""; position: absolute; right: -80px; bottom: -120px; width: 360px; height: 360px; border-radius: 50%; border: 38px solid rgba(255,255,255,.07); }
+    .hero .inner { max-width: 1180px; margin: 0 auto; padding: 44px 20px 76px; position: relative; z-index: 1; }
+    .hero h1 { margin: 0 0 8px; font-size: 36px; font-weight: 900; letter-spacing: .2px; }
+    .hero p { margin: 0; opacity: .92; font-size: 17px; max-width: 620px; }
+    .badges { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    .badges span { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 6px 14px; font-size: 13px; }
+
+    main { max-width: 680px; margin: -48px auto 40px; padding: 0 16px; position: relative; z-index: 3; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; box-shadow: 0 12px 30px rgba(90,26,54,.12); }
+    .card h2 { margin: 0 0 6px; color: var(--brand-secondary); font-size: 23px; font-weight: 900; }
+    .card h3 { margin: 22px 0 4px; color: var(--brand-secondary); font-size: 16px; }
+    .card .sub { margin: 0 0 18px; color: var(--text-muted); font-size: 14px; line-height: 1.5; }
+    .eyebrow { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--brand-accent); margin-bottom: 6px; }
+    .steps { display: flex; gap: 8px; margin-bottom: 18px; }
+    .steps span { flex: 1; height: 4px; border-radius: 2px; background: var(--border); }
+    .steps span.on { background: var(--brand-primary); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+    @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } .site-header nav a:not(.pill) { display: none; } .hero h1 { font-size: 28px; } }
+    label { display: block; font-size: 13px; font-weight: 700; margin: 14px 0 6px; color: #3A2A31; }
+    label .opt { font-weight: 400; color: var(--text-muted); }
+    input, select, textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand-accent); outline-offset: 1px; }
+    .btn { display: inline-block; width: 100%; margin-top: 20px; padding: 13px 16px; border: 0; border-radius: 999px; background: var(--brand-primary); color: #fff; font: 700 15px var(--brand-font); cursor: pointer; }
+    .btn:hover { filter: brightness(1.07); }
+    .btn:disabled { opacity: .55; cursor: default; }
+    .btn.secondary { background: transparent; color: var(--brand-primary); border: 1px solid var(--brand-primary); }
+    .error { color: #B91C1C; font-size: 13px; min-height: 18px; margin-top: 8px; }
+    .hint { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+    .accounts { display: grid; gap: 8px; margin-top: 10px; }
+    .accounts-title { font-size: 12px; color: var(--text-muted); margin-top: 14px; }
+    .accounts button { text-align: left; padding: 10px 12px; border: 1px dashed var(--border); border-radius: 8px; background: var(--muted); cursor: pointer; font: inherit; font-size: 14px; }
+    .accounts button:hover { border-color: var(--brand-primary); }
+    .note { background: #FFF6F2; border: 1px solid #F8D3C4; border-radius: 10px; padding: 12px 14px; font-size: 13px; color: #5B3A2C; line-height: 1.5; margin-top: 14px; }
+    .ok { display: flex; gap: 12px; align-items: flex-start; background: #F1FAF5; border: 1px solid #CDEBDB; border-radius: 10px; padding: 12px 14px; font-size: 14px; margin-bottom: 8px; }
+    .ok b { color: #0F5132; }
+    .summary { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 14px; background: var(--muted); border-radius: 10px; padding: 12px 14px; }
+    .summary dt { color: var(--text-muted); }
+    .summary dd { margin: 0; font-weight: 700; }
+    .list { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+    .list li { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; }
+    .list button { border: 0; background: none; color: var(--brand-primary); cursor: pointer; font: 700 13px var(--brand-font); white-space: nowrap; }
+    .rights { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .rights button { padding: 11px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer; font: 700 13px var(--brand-font); color: var(--brand-secondary); }
+    .rights button:hover { border-color: var(--brand-primary); color: var(--brand-primary); }
+    .next { display: grid; gap: 10px; margin-top: 12px; }
+    .next a { display: block; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; text-decoration: none; color: var(--text); font-size: 14px; }
+    .next a b { color: var(--brand-primary); display: block; margin-bottom: 2px; }
+    .next a:hover { border-color: var(--brand-primary); }
+    [data-screen] { display: none; }
+    [data-screen].active { display: block; }
+    footer { background: var(--brand-secondary); color: rgba(255,255,255,.8); font-size: 13px; padding: 26px 20px 70px; text-align: center; }
+    footer a { color: #fff; }
+    .poc-dialog { position: fixed; inset: 0; z-index: 2147483001; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .poc-dialog-box { background: #fff; color: #111; border-radius: 12px; padding: 24px; max-width: 380px; width: 100%; }
+    .poc-dialog-box button { display: block; width: 100%; text-align: left; margin: 0 0 8px; padding: 12px; border: 1px solid #ccc; border-radius: 8px; background: #fafafa; cursor: pointer; font: inherit; }
+  </style>
+</head>
+<body>
+  <div class="topbar"><div class="inner">
+    <span>Emergency &amp; Ambulance: <b>24×7</b></span>
+    <span>Gurugram · Sector 14 · Sector 56 · Sector 82</span>
+  </div></div>
+  <header class="site-header">
+    <div class="inner">
+      <img data-brand="logo" src="assets/miraclehealth/logo.svg" alt="Miracle Healthcare">
+      <nav aria-label="Main">
+        <a href="#">Find a Doctor</a>
+        <a href="#">Specialities</a>
+        <a href="#">Surgeries</a>
+        <a href="#">Lab Reports</a>
+        <a href="#" data-portal="login">Patient Portal</a>
+        <a href="#" class="pill" data-action="home">Book an Appointment</a>
+      </nav>
+    </div>
+  </header>
+  <div class="hero"><div class="inner">
+    <h1>Book an Appointment Online</h1>
+    <p>Register once with your mobile number and keep your appointments, reports and bills in one place.</p>
+    <div class="badges"><span>Your health data, your consent</span><span>Withdraw or download anytime</span></div>
+  </div></div>
+
+  <main>
+    <!-- A · Step 1: appointment booking. "Book Appointment" opens notice 1 (mobile, anonymous). -->
+    <section data-screen="home" class="card">
+      <span class="eyebrow">Patient registration</span>
+      <h2>Book your visit</h2>
+      <p class="sub">Choose a speciality and location. We'll confirm your appointment on your mobile.</p>
+      <div class="grid2">
+        <div>
+          <label for="speciality">Speciality</label>
+          <select id="speciality">
+            <option>General Medicine</option><option>Gynaecology</option><option>Paediatrics</option>
+            <option>Orthopaedics</option><option>ENT</option><option>Cardiology</option><option>Dermatology</option>
+          </select>
+        </div>
+        <div>
+          <label for="location">Location</label>
+          <select id="location"><option>Sector 14, Gurugram</option><option>Sector 56, Gurugram</option><option>Sector 82, Gurugram</option></select>
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label for="visit-date">Preferred date</label>
+          <input id="visit-date" type="date">
+        </div>
+        <div>
+          <label for="visit-type">Visit type</label>
+          <select id="visit-type"><option>OPD consultation</option><option>Planned admission</option><option>Day care</option></select>
+        </div>
+      </div>
+      <button class="btn" data-action="start">Book Appointment</button>
+      <p class="hint">Next, we'll ask your permission to use your mobile number before you enter it.</p>
+    </section>
+
+    <!-- A · Step 3: patient identification (mobile + UHID), OTP. -->
+    <section data-screen="mobile" class="card">
+      <div class="steps"><span class="on"></span><span></span><span></span><span></span></div>
+      <span class="eyebrow">Step 1 of 4</span>
+      <h2>Your mobile number</h2>
+      <p class="sub">We'll send a one-time code to confirm it's you, then confirm your appointment on this number.</p>
+      <div class="grid2">
+        <div>
+          <label for="phone">Mobile number</label>
+          <input id="phone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number">
+        </div>
+        <div>
+          <label for="uhid">UHID / Registration no. <span class="opt">(if you have one)</span></label>
+          <input id="uhid" placeholder="e.g. MH-UHID-100231">
+        </div>
+      </div>
+      <div class="accounts-title">Demo patients (tap to fill):</div>
+      <div class="accounts" id="accounts"></div>
+      <div class="error" id="phone-error"></div>
+      <button class="btn" data-action="send-otp">Send OTP</button>
+    </section>
+
+    <section data-screen="otp" class="card">
+      <div class="steps"><span class="on"></span><span class="on"></span><span></span><span></span></div>
+      <span class="eyebrow">Step 2 of 4</span>
+      <h2>OTP verification</h2>
+      <p class="sub" id="otp-sub"></p>
+      <label for="otp">6-digit OTP</label>
+      <input id="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+      <div class="error" id="otp-error"></div>
+      <button class="btn" data-action="verify-otp">Verify &amp; Continue</button>
+      <button class="btn secondary" data-action="back-mobile">Change number</button>
+    </section>
+
+    <!-- A · Step 3 result / Step 4 lead-in: the presenter can check Principals now. -->
+    <section data-screen="verified" class="card">
+      <div class="steps"><span class="on"></span><span class="on"></span><span class="on"></span><span></span></div>
+      <span class="eyebrow">Step 3 of 4</span>
+      <h2>Mobile verified</h2>
+      <div class="ok"><span>✓</span><div><b id="verified-who"></b><br>The consent you gave before entering your number is now linked to your patient record.</div></div>
+      <p class="sub">Next: your medical history and admission details. Before you share them, we'll show you exactly how Miracle Healthcare will use your health, billing and insurance information and how we'll contact you.</p>
+      <button class="btn" data-action="to-medical">Continue to Medical History &amp; Admission</button>
+    </section>
+
+    <!-- A · Step 4: medical history and admission details, after notice 2. -->
+    <section data-screen="details" class="card">
+      <div class="steps"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span></div>
+      <span class="eyebrow">Step 4 of 4</span>
+      <h2>Medical history &amp; admission details</h2>
+      <p class="sub">Your answers stay on this demo page. DataRakshaq records your consent, not your medical details.</p>
+      <h3>Patient details</h3>
+      <div class="grid2">
+        <div><label for="pname">Full name</label><input id="pname"></div>
+        <div><label for="dob">Date of birth</label><input id="dob" type="date"></div>
+      </div>
+      <div class="grid2">
+        <div><label for="gender">Gender</label><select id="gender"><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></div>
+        <div><label for="email">Email <span class="opt">(optional)</span></label><input id="email" type="email" placeholder="for reports and bills"></div>
+      </div>
+      <h3>Medical history</h3>
+      <label for="history">Known conditions, allergies or past surgeries</label>
+      <textarea id="history" rows="3" placeholder="e.g. Type 2 diabetes; allergic to penicillin"></textarea>
+      <label for="meds">Current medications <span class="opt">(optional)</span></label>
+      <input id="meds">
+      <h3>Admission &amp; billing</h3>
+      <div class="grid2">
+        <div><label for="admission">Admission type</label><select id="admission"><option>OPD (no admission)</option><option>Planned admission</option><option>Day care</option><option>Emergency</option></select></div>
+        <div><label for="payment">Payment</label><select id="payment"><option value="self">Self-pay</option><option value="insurance">Health insurance / TPA</option><option value="corporate">Corporate / panel</option></select></div>
+      </div>
+      <div id="insurance-fields" hidden>
+        <div class="grid2">
+          <div><label for="insurer">Insurer / TPA</label><input id="insurer" placeholder="e.g. Demo Health Insurance"></div>
+          <div><label for="policy">Policy / member ID</label><input id="policy"></div>
+        </div>
+        <div class="note" id="insurance-note" hidden>You chose not to allow insurance claims. You can still pay at the counter, or turn on "Insurance and Cashless Claims" from Manage consents.</div>
+      </div>
+      <button class="btn" data-action="submit-details">Confirm Registration</button>
+    </section>
+
+    <!-- A · done: receipts and data rights. B and C are linked from here (and the ribbon). -->
+    <section data-screen="done" class="card">
+      <span class="eyebrow">Registration complete</span>
+      <h2>Your appointment is booked</h2>
+      <p class="sub" id="done-sub"></p>
+      <dl class="summary" id="summary"></dl>
+      <h3>Your consent receipts</h3>
+      <ul class="list" id="receipts"></ul>
+      <h3>Your data rights</h3>
+      <p class="sub" style="margin:0">Opens the Miracle Healthcare patient privacy portal. Erasure is subject to medical-record retention rules.</p>
+      <div class="rights">
+        <button data-portal="preferences">Manage consents</button>
+        <button data-portal="data-access">Access my data</button>
+        <button data-portal="correction">Correct or erase my data</button>
+        <button data-portal="grievance">Raise a grievance</button>
+        <button data-portal="nominee">Add a nominee</button>
+        <button data-portal="notice">Privacy notice</button>
+      </div>
+      <h3>Continue the walkthrough</h3>
+      <div class="next">
+        <a href="#" data-portal="login"><b>B · Patient Consent &amp; DSAR Portal</b>Sign in with the same mobile number and OTP 123456 to review, withdraw or download consents.</a>
+        <a href="#" data-link="operator"><b>C · Assisted consent at the reception / nursing counter</b>Operator sign-in for QR code consent: <span id="operator-hint"></span></a>
+        <a href="#" data-link="admin"><b>Admin Console</b>Pending Consent, Principals and Records for Miracle Healthcare.</a>
+      </div>
+      <button class="btn secondary" data-action="restart">Start again</button>
+    </section>
+  </main>
+
+  <footer>
+    Miracle Healthcare · Gurugram, Haryana · <a href="#" data-portal="notice">Privacy notice</a> · <a href="#" data-portal="grievance">Grievance Officer</a><br>
+    Consent and data-rights management by DataRakshaq.
+  </footer>
+
+  <!-- Demo tracking tag. The cookie banner keeps it inert (type="text/plain")
+       until the visitor allows the analytics category, so the presenter can show
+       blocking working in the console. Never swap in a real tracker. -->
+  <script type="text/plain" data-cmp-category="analytics">
+    console.info("[demo] analytics tag ran: the visitor allowed analytics cookies")
+  </script>
+
+  <script>
+    (function () {
+      var cfg = Poc.config;
+      var screens = document.querySelectorAll("[data-screen]");
+      var booking = {};
+      function show(name) {
+        screens.forEach(function (s) { s.classList.toggle("active", s.getAttribute("data-screen") === name); });
+        window.scrollTo(0, 0);
+      }
+      function $(id) { return document.getElementById(id); }
+
+      // Consent touchpoints: the key is a profiles[].key from poc.json.
+      // "blocked" = a required purpose was refused: stay on the step (DPDP S.6).
+      async function consentStep(key, next) {
+        var r = await Poc.consent.open(key);
+        if (r.outcome === "granted" || r.outcome === "rejected") { show(next); return r; }
+        if (r.outcome === "blocked") alert("We need your consent for the items marked required to continue.");
+        if (r.outcome === "error") alert(r.message);
+        return r;
+      }
+
+      // Default visit date: tomorrow.
+      var d = new Date(Date.now() + 864e5);
+      $("visit-date").value = d.toISOString().slice(0, 10);
+
+      // Demo patients (they exist as data principals of the org).
+      (cfg.DEMO_ACCOUNTS || []).forEach(function (a) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = a.name + "  ·  " + a.phone.replace("+91", "") + (a.externalId ? "  ·  " + a.externalId : "");
+        b.addEventListener("click", function () {
+          $("phone").value = a.phone.replace("+91", "");
+          $("uhid").value = a.externalId || "";
+          booking.demo = a;
+        });
+        $("accounts").appendChild(b);
+      });
+      var op = (cfg.OPERATORS || [])[0];
+      $("operator-hint").textContent = op ? op.phone + ", OTP " + cfg.DEMO_OTP : "see the walkthrough";
+
+      // Picking insurance: say so if the patient did not allow the insurance purpose
+      // (checked against the consents actually recorded, not assumed).
+      $("payment").addEventListener("change", async function () {
+        var insured = this.value === "insurance";
+        $("insurance-fields").hidden = !insured;
+        $("insurance-note").hidden = true;
+        if (!insured) return;
+        try {
+          var items = await Poc.consents.list();
+          $("insurance-note").hidden = items.some(function (c) { return /insurance/i.test(c.purpose || ""); });
+        } catch (e) { /* the note is a hint only */ }
+      });
+
+      async function renderReceipts() {
+        var list = $("receipts");
+        list.innerHTML = "<li>Loading…</li>";
+        try {
+          var items = await Poc.consents.list();
+          list.innerHTML = items.map(function (c) {
+            return "<li><span>" + Poc.escapeHtml(c.purpose) + "</span><button data-receipt='" + Poc.escapeHtml(c.id) +
+              "' data-label='" + Poc.escapeHtml(c.purpose) + "'>Download receipt</button></li>";
+          }).join("") || "<li>No consents yet.</li>";
+        } catch (e) { list.innerHTML = "<li>" + Poc.escapeHtml(e.message) + "</li>"; }
+      }
+
+      function renderSummary() {
+        var rows = [
+          ["Patient", $("pname").value || Poc.session().name || "-"],
+          ["Mobile", Poc.session().phone || "-"],
+          ["UHID", $("uhid").value || "Will be issued at the counter"],
+          ["Speciality", booking.speciality], ["Location", booking.location],
+          ["Date", booking.date], ["Visit", $("admission").value],
+          ["Payment", $("payment").options[$("payment").selectedIndex].text]
+        ];
+        $("summary").innerHTML = rows.map(function (r) {
+          return "<dt>" + Poc.escapeHtml(r[0]) + "</dt><dd>" + Poc.escapeHtml(r[1] || "-") + "</dd>";
+        }).join("");
+      }
+
+      document.addEventListener("click", async function (e) {
+        var t = e.target.closest("[data-action],[data-portal],[data-receipt],[data-link]");
+        if (!t) return;
+        if (t.tagName === "A") e.preventDefault();
+        if (t.hasAttribute("data-portal")) return Poc.links.open(t.getAttribute("data-portal"));
+        if (t.hasAttribute("data-link")) return window.open(Poc.links[t.getAttribute("data-link")], "_blank", "noopener");
+        if (t.hasAttribute("data-receipt")) {
+          try { await Poc.consents.downloadReceipt(t.getAttribute("data-receipt"), t.getAttribute("data-label")); }
+          catch (err) { alert(err.message); }
+          return;
+        }
+        var action = t.getAttribute("data-action");
+        if (action === "home") return show(Poc.session().signedIn ? "verified" : "home");
+        if (action === "start") {
+          booking.speciality = $("speciality").value;
+          booking.location = $("location").value;
+          booking.date = $("visit-date").value;
+          return consentStep("registration", "mobile");
+        }
+        if (action === "send-otp") {
+          $("phone-error").textContent = "";
+          t.disabled = true;
+          try { await Poc.auth.sendOtp($("phone").value); $("otp-sub").textContent = "Enter the code sent to +91 " + $("phone").value + ". Demo OTP: " + cfg.DEMO_OTP; show("otp"); }
+          catch (err) { $("phone-error").textContent = err.message; }
+          t.disabled = false;
+          return;
+        }
+        if (action === "back-mobile") return show("mobile");
+        if (action === "verify-otp") {
+          $("otp-error").textContent = "";
+          t.disabled = true;
+          try {
+            var s = await Poc.auth.verifyOtp($("otp").value);
+            $("verified-who").textContent = (s && s.name ? s.name + " · " : "") + "+91 " + $("phone").value;
+            show("verified");
+          }
+          catch (err) { $("otp-error").textContent = err.message; }
+          t.disabled = false;
+          return;
+        }
+        if (action === "to-medical") {
+          await consentStep("medical", "details");
+          var sess = Poc.session();
+          if (sess.name && !$("pname").value) $("pname").value = sess.name;
+          if (booking.demo && booking.demo.dateOfBirth && !$("dob").value) $("dob").value = booking.demo.dateOfBirth;
+          return;
+        }
+        if (action === "submit-details") {
+          if (!$("pname").value.trim()) { alert("Please enter the patient's full name."); return; }
+          renderSummary();
+          $("done-sub").textContent = "Signed in as " + ($("pname").value || Poc.session().name || Poc.session().phone) +
+            ". Every consent you gave today is recorded against your patient record.";
+          show("done");
+          renderReceipts();
+          return;
+        }
+        if (action === "restart") Poc.restart();
+      });
+
+      window.addEventListener("poc:restart", function () {
+        ["phone", "uhid", "otp", "pname", "dob", "email", "history", "meds", "insurer", "policy"].forEach(function (id) { $(id).value = ""; });
+        $("payment").value = "self"; $("insurance-fields").hidden = true;
+        booking = {}; show("home");
+      });
+      show("home");
+    })();
+  </script>
+</body>
+</html>

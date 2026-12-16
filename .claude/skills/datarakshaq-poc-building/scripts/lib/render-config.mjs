@@ -6,9 +6,11 @@
 import { ENVIRONMENTS, profileCodeFromName } from "./api.mjs"
 
 // Hostnames the POC pages are served from, and the environment each one uses.
-// POCs are provisioned on staging only, so every published host maps there
-// (quicklend.piivacy.in serves the same files but is not a POC host).
+// A host whose environment the POC was not provisioned on falls back to the
+// POC's own environment (spec.environment), so a piivacy POC still loads on the
+// staging Pages hosts. quicklend.piivacy.in serves the same GitLab Pages files.
 const HOST_ENVIRONMENTS = {
+  "quicklend.piivacy.in": "piivacy",
   "quicklend.staging.datarakshaq.com": "staging",
   "nbfc-demo-8ada4c.gitlab.io": "staging",
   "staging.datarakshaq.com": "staging",
@@ -70,6 +72,7 @@ export function renderConfig(spec, allState) {
     var requested = new URLSearchParams(window.location.search).get("env");
     if (requested) name = requested;
   }
+  if (!Object.prototype.hasOwnProperty.call(ENVIRONMENTS, name)) name = DEFAULT_ENVIRONMENT;
   if (!Object.prototype.hasOwnProperty.call(ENVIRONMENTS, name)) {
     throw new Error("pocs/${spec.slug}/config.js: no provisioned environment \\"" + name + "\\"; have: " +
       Object.keys(ENVIRONMENTS).join(", "));
