@@ -106,3 +106,18 @@ Each one was hit while building and testing this skill.
   put a secret in the skill or in `pocs/`; `.poc-secrets/` is git-ignored and
   never committed. GitHub Pages skips dot-folders: keep everything the page loads
   under `pocs/`, `assets/` or `js/`.
+
+## The piivacy.in environment
+
+- **Some POCs live on piivacy.in, not staging** (`--env piivacy`, or
+  `"environment": "piivacy"` in poc.json), when the user says so: platform admin
+  at `platform.piivacy.in`, API `api.piivacy.in`, portal `consent.piivacy.in`,
+  admin `admin.piivacy.in`. Staging platform credentials do not work there and
+  vice versa (a 401 "Invalid credentials" usually means the wrong environment).
+- **Its API allows `https://quicklend.piivacy.in`, not `quicklend.staging...`**
+  (same GitLab Pages project, different custom domain). Give out
+  `https://quicklend.piivacy.in/<slug>.html` and set `publicBaseUrl` to it.
+  `config.js` falls back to the POC's own environment on the staging hosts, but
+  sign-in from them is blocked by CORS.
+- **The demo OTP needs the piivacy API's `DEMO_OTP_ORG_ALLOWLIST`** to include the
+  org, exactly as on staging (platform owner change).

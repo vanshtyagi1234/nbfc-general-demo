@@ -2,7 +2,7 @@
 // Provision a DataRakshaq POC organisation from its spec, over the HTTP API only.
 //
 //   node .claude/skills/datarakshaq-poc-building/scripts/poc-provision.mjs \
-//        --spec pocs/<slug>/poc.json [--env staging|local] [--dry-run] [--only <step,...>]
+//        --spec pocs/<slug>/poc.json [--env staging|piivacy|local] [--dry-run] [--only <step,...>]
 //
 // Credentials are never read from a file. The platform admin's come from the
 // environment of THIS command only (the skill asks the user for them each run):
@@ -30,7 +30,7 @@ const root = repoRoot(here)
 const args = parseArgs(process.argv.slice(2))
 
 if (!args.spec) {
-  console.error("Usage: poc-provision.mjs --spec pocs/<slug>/poc.json [--env staging|local] [--dry-run] [--only steps]")
+  console.error("Usage: poc-provision.mjs --spec pocs/<slug>/poc.json [--env staging|piivacy|local] [--dry-run] [--only steps]")
   process.exit(2)
 }
 

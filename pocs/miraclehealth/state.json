@@ -1,0 +1,87 @@
+{
+  "staging": {},
+  "piivacy": {
+    "orgId": "org-miracle-healthcare-54841324",
+    "orgPatched": true,
+    "settingsApplied": "2026-12-16T10:41:32.485Z",
+    "dataFields": {
+      "mobile_number": "sdf-010",
+      "patient_name": "odf-d4de4ed4-a329-44a5-b07e-5574c4317340",
+      "date_of_birth": "sdf-007",
+      "gender": "sdf-008",
+      "uhid": "odf-85047f9e-7044-4cc4-9071-ced0a7927e54",
+      "email_address": "sdf-009",
+      "medical_history": "odf-c4e6aa6c-fb58-4dbd-8706-ee80dd338677",
+      "diagnosis_treatment": "odf-39d39172-3407-4f89-b436-e8de365b9151",
+      "admission_details": "odf-ba2fb3fc-476e-4688-8e4e-08140c324ba6",
+      "billing_details": "odf-d46b7ea1-e0cd-49fb-8112-a953bef9cf56",
+      "insurance_details": "odf-41dc4749-31bd-4d24-a97b-e01587262662"
+    },
+    "thirdParties": {
+      "sms_gateway": "otp-7c07b4ba-4b47-4cbb-a60c-e010f70aed07",
+      "tpa_insurer": "otp-f0dbb004-696e-43ca-ab0f-c8fad413bf92"
+    },
+    "purposes": {
+      "mh_mobile_verification": {
+        "id": "purpose-02d5980f-5ae8-459d-8f82-8e40d890aa9d",
+        "status": "published",
+        "ropaId": "ropa-5b129911-6cd1-40f7-8820-ff483c5406be"
+      },
+      "mh_patient_registration": {
+        "id": "purpose-40ce69ef-28fb-4e59-a5d9-e2e79cae3a91",
+        "status": "published",
+        "ropaId": "ropa-a5584223-a3d3-447d-97a8-13c758c937cb"
+      },
+      "mh_treatment": {
+        "id": "purpose-7103924a-cb7b-4888-8550-36fd841fee43",
+        "status": "published",
+        "ropaId": "ropa-972ad3c8-c443-4821-9dc9-8eb28a34fbc9"
+      },
+      "mh_billing": {
+        "id": "purpose-56b1e556-6eaa-4d63-be07-653674bd645d",
+        "status": "published",
+        "ropaId": "ropa-0d6160fa-4847-4566-8ef7-b78dfeb6632a"
+      },
+      "mh_insurance_claims": {
+        "id": "purpose-76b0dd41-95b6-4674-9b6e-0d144904e240",
+        "status": "published",
+        "ropaId": "ropa-1413d82b-aeed-4812-97c9-e52b3d8557e4"
+      },
+      "mh_communication": {
+        "id": "purpose-73bc0f72-f912-4e37-a5f9-27862dbaf249",
+        "status": "published",
+        "ropaId": "ropa-14f3edcc-3690-4dd9-a2a6-eed358b500b7"
+      }
+    },
+    "notice": {
+      "id": "b4c21f19-a927-43de-b4e4-ece9d1e58a18",
+      "status": "published"
+    },
+    "profiles": {
+      "registration": {
+        "id": "profile-b5a163b5-8095-41c0-9886-c86a88407da9",
+        "code": "miracle-health-registration",
+        "status": "published"
+      },
+      "medical": {
+        "id": "profile-883d9c8d-d3e1-470f-8e54-d960b6ce568c",
+        "code": "miracle-health-medical-records",
+        "status": "published"
+      }
+    },
+    "assisted": [
+      "pos_counter"
+    ],
+    "principals": {
+      "+919000011111": "3c2deaea-8a45-461d-847c-ae1a24a52f38",
+      "+919000022222": "5c6e8fe5-2ed0-4ac1-a8d4-8a251dd65f58"
+    },
+    "operators": {
+      "+919899612505": {
+        "id": "op-1b3f004f-c7fc-4c33-bf94-19b8625a8b4d",
+        "active": true
+      }
+    },
+    "cookieBanner": "published"
+  }
+}

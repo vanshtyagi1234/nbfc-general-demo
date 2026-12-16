@@ -28,6 +28,22 @@ export const ENVIRONMENTS = {
       "http://localhost:8000",
     ],
   },
+  // piivacy.in: a separate DataRakshaq deployment. Its API allows the
+  // quicklend.piivacy.in origin (the same GitLab Pages project as quicklend.staging).
+  // Use only when the user chooses it for a POC (rule 2 in SKILL.md).
+  piivacy: {
+    api: "https://api.piivacy.in/api/v1",
+    consentUi: "https://consent.piivacy.in",
+    admin: "https://admin.piivacy.in",
+    platform: "https://platform.piivacy.in",
+    pageOrigins: [
+      "https://quicklend.piivacy.in",
+      "https://quicklend.staging.datarakshaq.com",
+      "https://nbfc-demo-8ada4c.gitlab.io",
+      "https://vanshtyagi1234.github.io",
+      "http://localhost:8000",
+    ],
+  },
   local: {
     api: "http://localhost:4000/api/v1",
     consentUi: "http://localhost:3000",

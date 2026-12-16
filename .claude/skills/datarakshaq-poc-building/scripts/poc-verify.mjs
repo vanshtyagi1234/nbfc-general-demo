@@ -2,7 +2,7 @@
 // Checks a provisioned POC against the live API the way the page will use it.
 //
 //   node .claude/skills/datarakshaq-poc-building/scripts/poc-verify.mjs \
-//        --spec pocs/<slug>/poc.json [--env staging|local] [--origin <page origin>]
+//        --spec pocs/<slug>/poc.json [--env staging|piivacy|local] [--origin <page origin>]
 //        [--page-url <deployed page URL>] [--write-checks]
 //
 // Default checks are read-only or sign-in only (no consent is recorded):
@@ -25,7 +25,7 @@ import { ENVIRONMENTS, parseArgs, readJson, readJsonIfExists, repoRoot, createCl
 const here = dirname(fileURLToPath(import.meta.url))
 const root = repoRoot(here)
 const args = parseArgs(process.argv.slice(2))
-if (!args.spec) { console.error("Usage: poc-verify.mjs --spec pocs/<slug>/poc.json [--env staging|local]"); process.exit(2) }
+if (!args.spec) { console.error("Usage: poc-verify.mjs --spec pocs/<slug>/poc.json [--env staging|piivacy|local]"); process.exit(2) }
 
 const spec = readJson(resolve(root, args.spec))
 const envName = args.env || spec.environment || "staging"

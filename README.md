@@ -307,7 +307,7 @@ every run and never stores them.
 
 | POC | Page | Organisation | Built from | Date |
 |---|---|---|---|---|
-| (none yet) | | | | |
+| Miracle Healthcare (hospital: registration + medical-history consent, patient portal, QR consent at the counter) | [miraclehealth.html](https://quicklend.piivacy.in/miraclehealth.html) | `org-miracle-healthcare-54841324` on **piivacy.in** (not staging, at the client team's request) | `Miracle_Healthcare_DataRakshaq_POC_Walkthrough.pdf` | 2026-12-16 |
 
 By hand:
 
